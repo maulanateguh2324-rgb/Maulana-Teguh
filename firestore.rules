@@ -1,0 +1,322 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core helper primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidArticleId(id) {
+      return id is string && id.size() >= 3 && id.size() <= 100 && id.matches('^[a-z0-9\\-]+$');
+    }
+
+    function isValidRegId(id) {
+      return id is string && id.size() >= 10 && id.size() <= 24 && id.matches('^SPMB-2027-[0-9]{4,6}$');
+    }
+
+    function isBootstrapAdmin() {
+      return isSignedIn()
+        && request.auth.token.email.lower() == 'maulanateguh2324@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin()
+        || (isSignedIn()
+          && request.auth.token.email_verified == true
+          && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidLevel(lvl) {
+      return lvl in ['paud', 'tk', 'sdit'];
+    }
+
+    function isValidProgramMode(mode) {
+      return mode in ['Fullday School', 'Boarding School'];
+    }
+
+    function isValidStatus(status) {
+      return status in [
+        'Menunggu Verifikasi Berkas',
+        'Jadwal Observasi Siswa',
+        'Diterima — Daftar Ulang'
+      ];
+    }
+
+    function isValidArticleCategory(cat) {
+      return cat in [
+        'Berita Sekolah',
+        'Artikel Pendidikan',
+        'Program Karakter',
+        'Pengumuman',
+        'Agenda'
+      ];
+    }
+
+    function isValidRegistrationData(data, docId) {
+      return data.keys().hasAll([
+          'registrationNumber', 'studentName', 'birthInfo', 'level',
+          'programMode', 'track', 'previousSchool', 'parentName',
+          'parentPhone', 'parentEmail', 'address', 'submittedAt',
+          'status', 'observationSchedule', 'notes', 'syncedToSheet',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'registrationNumber', 'studentName', 'birthInfo', 'level',
+          'programMode', 'track', 'previousSchool', 'parentName',
+          'parentPhone', 'parentEmail', 'address', 'submittedAt',
+          'status', 'observationSchedule', 'notes', 'syncedToSheet',
+          'createdAt', 'updatedAt'
+        ])
+        && data.registrationNumber is string
+        && data.registrationNumber == docId
+        && isValidRegId(data.registrationNumber)
+        && data.studentName is string && data.studentName.size() >= 3 && data.studentName.size() <= 120
+        && data.birthInfo is string && data.birthInfo.size() >= 4 && data.birthInfo.size() <= 120
+        && data.level is string && isValidLevel(data.level)
+        && data.programMode is string && isValidProgramMode(data.programMode)
+        && (data.level == 'sdit' || data.programMode == 'Fullday School')
+        && data.track is string && data.track.size() >= 3 && data.track.size() <= 60
+        && data.previousSchool is string && data.previousSchool.size() >= 1 && data.previousSchool.size() <= 120
+        && data.parentName is string && data.parentName.size() >= 3 && data.parentName.size() <= 120
+        && data.parentPhone is string && data.parentPhone.size() >= 9 && data.parentPhone.size() <= 30
+        && data.parentEmail is string && data.parentEmail.size() >= 5 && data.parentEmail.size() <= 120
+        && data.address is string && data.address.size() <= 250
+        && data.submittedAt is string && data.submittedAt.size() >= 4 && data.submittedAt.size() <= 60
+        && data.status is string && isValidStatus(data.status)
+        && data.observationSchedule is string && data.observationSchedule.size() >= 4 && data.observationSchedule.size() <= 200
+        && data.notes is string && data.notes.size() <= 500
+        && data.syncedToSheet is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRegistrationStatusData(data, docId) {
+      return data.keys().hasAll([
+          'registrationNumber', 'studentName', 'level', 'programMode',
+          'submittedAt', 'status', 'observationSchedule', 'notes',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'registrationNumber', 'studentName', 'level', 'programMode',
+          'submittedAt', 'status', 'observationSchedule', 'notes',
+          'createdAt', 'updatedAt'
+        ])
+        && data.registrationNumber is string
+        && data.registrationNumber == docId
+        && isValidRegId(data.registrationNumber)
+        && data.studentName is string && data.studentName.size() >= 3 && data.studentName.size() <= 120
+        && data.level is string && isValidLevel(data.level)
+        && data.programMode is string && isValidProgramMode(data.programMode)
+        && data.submittedAt is string && data.submittedAt.size() >= 4 && data.submittedAt.size() <= 60
+        && data.status is string && isValidStatus(data.status)
+        && data.observationSchedule is string && data.observationSchedule.size() >= 4 && data.observationSchedule.size() <= 200
+        && data.notes is string && data.notes.size() <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSchoolSettingData(data) {
+      return data.keys().hasAll([
+          'spreadsheetId', 'spreadsheetTitle', 'spreadsheetUrl',
+          'sheetName', 'googleFormUrl', 'lastSyncedAt',
+          'updatedByEmail', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'spreadsheetId', 'spreadsheetTitle', 'spreadsheetUrl',
+          'sheetName', 'googleFormUrl', 'lastSyncedAt',
+          'updatedByEmail', 'updatedAt'
+        ])
+        && data.spreadsheetId is string && data.spreadsheetId.size() >= 10 && data.spreadsheetId.size() <= 128
+        && data.spreadsheetTitle is string && data.spreadsheetTitle.size() >= 1 && data.spreadsheetTitle.size() <= 160
+        && data.spreadsheetUrl is string && data.spreadsheetUrl.size() >= 10 && data.spreadsheetUrl.size() <= 300
+        && data.sheetName is string && data.sheetName.size() >= 1 && data.sheetName.size() <= 80
+        && data.googleFormUrl is string && data.googleFormUrl.size() <= 300
+        && data.lastSyncedAt is string && data.lastSyncedAt.size() <= 80
+        && data.updatedByEmail is string && data.updatedByEmail.size() >= 5 && data.updatedByEmail.size() <= 120
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInquiryData(data) {
+      return data.keys().hasAll([
+          'ticketCode', 'topic', 'senderName', 'senderPhone',
+          'message', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ticketCode', 'topic', 'senderName', 'senderPhone',
+          'message', 'status', 'createdAt'
+        ])
+        && data.ticketCode is string && data.ticketCode.size() >= 5 && data.ticketCode.size() <= 24 && data.ticketCode.matches('^CQ-[0-9]{4,6}$')
+        && data.topic is string && data.topic.size() >= 3 && data.topic.size() <= 120
+        && data.senderName is string && data.senderName.size() >= 3 && data.senderName.size() <= 120
+        && data.senderPhone is string && data.senderPhone.size() >= 9 && data.senderPhone.size() <= 30
+        && data.message is string && data.message.size() >= 8 && data.message.size() <= 1000
+        && data.status is string && data.status in ['Baru', 'Ditindaklanjuti']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidNewsArticleData(data, docId) {
+      return data.keys().hasAll([
+          'id', 'category', 'title', 'excerpt', 'date', 'readTime',
+          'author', 'image', 'imageAlt', 'body', 'published',
+          'authorEmail', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'category', 'title', 'excerpt', 'date', 'readTime',
+          'author', 'image', 'imageAlt', 'body', 'published',
+          'authorEmail', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string
+        && data.id == docId
+        && isValidArticleId(data.id)
+        && data.category is string && isValidArticleCategory(data.category)
+        && data.title is string && data.title.size() >= 6 && data.title.size() <= 180
+        && data.excerpt is string && data.excerpt.size() >= 12 && data.excerpt.size() <= 400
+        && data.date is string && data.date.size() >= 4 && data.date.size() <= 40
+        && data.readTime is string && data.readTime.size() >= 4 && data.readTime.size() <= 30
+        && data.author is string && data.author.size() >= 2 && data.author.size() <= 100
+        && data.image is string && data.image.size() >= 1 && data.image.size() <= 500
+        && data.imageAlt is string && data.imageAlt.size() >= 4 && data.imageAlt.size() <= 200
+        && data.body is list
+        && data.body.size() >= 1
+        && data.body.size() <= 30
+        && data.body[0] is string
+        && data.body[0].size() >= 10
+        && data.body[0].size() <= 4000
+        && data.published is bool
+        && data.authorEmail is string && data.authorEmail.size() >= 5 && data.authorEmail.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // 1. Full Registrations (PII protected - admin read/list/update only)
+    match /registrations/{registrationNumber} {
+      allow get: if isValidRegId(registrationNumber) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidRegId(registrationNumber)
+        && isValidRegistrationData(incoming(), registrationNumber)
+        && incoming().status == 'Menunggu Verifikasi Berkas'
+        && incoming().syncedToSheet == false
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/registrationStatus/$(registrationNumber));
+      allow update: if isValidRegId(registrationNumber)
+        && isAdmin()
+        && isValidRegistrationData(incoming(), registrationNumber)
+        && incoming().createdAt == existing().createdAt
+        && incoming().registrationNumber == existing().registrationNumber
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'observationSchedule', 'notes', 'syncedToSheet', 'updatedAt'
+        ]);
+      allow delete: if isValidRegId(registrationNumber) && isAdmin();
+    }
+
+    // 2. Public Non-PII Registration Status Projection (exact get lookup only)
+    match /registrationStatus/{registrationNumber} {
+      allow get: if isValidRegId(registrationNumber);
+      allow list: if isAdmin();
+      allow create: if isValidRegId(registrationNumber)
+        && isValidRegistrationStatusData(incoming(), registrationNumber)
+        && incoming().status == 'Menunggu Verifikasi Berkas'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/registrations/$(registrationNumber));
+      allow update: if isValidRegId(registrationNumber)
+        && isAdmin()
+        && isValidRegistrationStatusData(incoming(), registrationNumber)
+        && incoming().createdAt == existing().createdAt
+        && incoming().registrationNumber == existing().registrationNumber
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'observationSchedule', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isValidRegId(registrationNumber) && isAdmin();
+    }
+
+    // 3. School Settings (Google Sheets & Google Form linkage - admin only)
+    match /schoolSettings/{settingId} {
+      allow get: if isValidId(settingId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(settingId)
+        && isAdmin()
+        && isValidSchoolSettingData(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(settingId)
+        && isAdmin()
+        && isValidSchoolSettingData(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'spreadsheetId', 'spreadsheetTitle', 'spreadsheetUrl',
+          'sheetName', 'googleFormUrl', 'lastSyncedAt',
+          'updatedByEmail', 'updatedAt'
+        ]);
+      allow delete: if isValidId(settingId) && isAdmin();
+    }
+
+    // 4. Inquiries (Contact & service requests - PII protected)
+    match /inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(inquiryId)
+        && isValidInquiryData(incoming())
+        && incoming().status == 'Baru'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(inquiryId)
+        && isAdmin()
+        && isValidInquiryData(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isValidId(inquiryId) && isAdmin();
+    }
+
+    // 5. News & Educational Articles (public reads only for published; admin CMS CRUD)
+    match /newsArticles/{articleId} {
+      allow get: if isValidArticleId(articleId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isValidArticleId(articleId)
+        && isAdmin()
+        && isValidNewsArticleData(incoming(), articleId)
+        && incoming().authorEmail.lower() == request.auth.token.email.lower()
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidArticleId(articleId)
+        && isAdmin()
+        && isValidNewsArticleData(incoming(), articleId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'category', 'title', 'excerpt', 'date', 'readTime',
+          'author', 'image', 'imageAlt', 'body', 'published',
+          'authorEmail', 'updatedAt'
+        ]);
+      allow delete: if isValidArticleId(articleId) && isAdmin();
+    }
+
+    // 6. Admin Roster
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isSignedIn() && request.auth.uid == uid;
+      allow list: if isAdmin();
+      allow create, update, delete: if isValidId(uid) && isBootstrapAdmin();
+    }
+  }
+}

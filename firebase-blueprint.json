@@ -1,0 +1,438 @@
+{
+  "entities": {
+    "Registration": {
+      "title": "Registration",
+      "description": "Full permanent SPMB student registration record including parent PII, restricted to admin reads.",
+      "type": "object",
+      "properties": {
+        "registrationNumber": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 24,
+          "pattern": "^SPMB-2027-[0-9]{4,6}$"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "birthInfo": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 120
+        },
+        "level": {
+          "type": "string",
+          "enum": ["paud", "tk", "sdit"]
+        },
+        "programMode": {
+          "type": "string",
+          "enum": ["Fullday School", "Boarding School"]
+        },
+        "track": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 60
+        },
+        "previousSchool": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "parentName": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "parentPhone": {
+          "type": "string",
+          "minLength": 9,
+          "maxLength": 30
+        },
+        "parentEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "address": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 250
+        },
+        "submittedAt": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 60
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Menunggu Verifikasi Berkas",
+            "Jadwal Observasi Siswa",
+            "Diterima — Daftar Ulang"
+          ]
+        },
+        "observationSchedule": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 200
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "syncedToSheet": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "registrationNumber",
+        "studentName",
+        "birthInfo",
+        "level",
+        "programMode",
+        "track",
+        "previousSchool",
+        "parentName",
+        "parentPhone",
+        "parentEmail",
+        "address",
+        "submittedAt",
+        "status",
+        "observationSchedule",
+        "notes",
+        "syncedToSheet",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RegistrationStatus": {
+      "title": "RegistrationStatus",
+      "description": "Publicly queryable non-PII status projection looked up strictly by exact registration number.",
+      "type": "object",
+      "properties": {
+        "registrationNumber": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 24,
+          "pattern": "^SPMB-2027-[0-9]{4,6}$"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "level": {
+          "type": "string",
+          "enum": ["paud", "tk", "sdit"]
+        },
+        "programMode": {
+          "type": "string",
+          "enum": ["Fullday School", "Boarding School"]
+        },
+        "submittedAt": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 60
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Menunggu Verifikasi Berkas",
+            "Jadwal Observasi Siswa",
+            "Diterima — Daftar Ulang"
+          ]
+        },
+        "observationSchedule": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 200
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "registrationNumber",
+        "studentName",
+        "level",
+        "programMode",
+        "submittedAt",
+        "status",
+        "observationSchedule",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SchoolSetting": {
+      "title": "SchoolSetting",
+      "description": "Admin-managed configuration linking the Google Spreadsheet and optional Google Form URL.",
+      "type": "object",
+      "properties": {
+        "spreadsheetId": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 128
+        },
+        "spreadsheetTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "spreadsheetUrl": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 300
+        },
+        "sheetName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "googleFormUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "lastSyncedAt": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "updatedByEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "spreadsheetId",
+        "spreadsheetTitle",
+        "spreadsheetUrl",
+        "sheetName",
+        "googleFormUrl",
+        "lastSyncedAt",
+        "updatedByEmail",
+        "updatedAt"
+      ]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Contact and service inquiries submitted from the website.",
+      "type": "object",
+      "properties": {
+        "ticketCode": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 24,
+          "pattern": "^CQ-[0-9]{4,6}$"
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "senderPhone": {
+          "type": "string",
+          "minLength": 9,
+          "maxLength": 30
+        },
+        "message": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Baru", "Ditindaklanjuti"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ticketCode",
+        "topic",
+        "senderName",
+        "senderPhone",
+        "message",
+        "status",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized school admission committee admin account.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "NewsArticle": {
+      "title": "NewsArticle",
+      "description": "Published school news, educational articles, character program updates, and agenda posts authored by school admins.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Berita Sekolah",
+            "Artikel Pendidikan",
+            "Program Karakter",
+            "Pengumuman",
+            "Agenda"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 180
+        },
+        "excerpt": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 400
+        },
+        "date": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 40
+        },
+        "readTime": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 30
+        },
+        "author": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "image": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "imageAlt": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 200
+        },
+        "body": {
+          "type": "array",
+          "description": "List of article paragraphs (1 to 30 paragraphs)."
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "authorEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "category",
+        "title",
+        "excerpt",
+        "date",
+        "readTime",
+        "author",
+        "image",
+        "imageAlt",
+        "body",
+        "published",
+        "authorEmail",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/registrations/{registrationNumber}": {
+      "schema": { "$ref": "#/entities/Registration" },
+      "description": "Permanent SPMB registration documents containing parent PII; readable and updatable by admins only."
+    },
+    "/registrationStatus/{registrationNumber}": {
+      "schema": { "$ref": "#/entities/RegistrationStatus" },
+      "description": "Non-PII status projection allowing single-document get lookup by exact registration number."
+    },
+    "/schoolSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SchoolSetting" },
+      "description": "Google Spreadsheet and Google Form linkage settings managed by authenticated admins."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Contact and service requests from parents and visitors; readable by admins only."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Explicit admin access control list."
+    },
+    "/newsArticles/{articleId}": {
+      "schema": { "$ref": "#/entities/NewsArticle" },
+      "description": "School news and educational articles; published entries readable by all visitors, managed exclusively by verified admins."
+    }
+  }
+}

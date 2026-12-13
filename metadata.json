@@ -1,0 +1,6 @@
+{
+  "name": "Yayasan Pendidikan Cendekia Nusantara",
+  "description": "Website resmi Yayasan Pendidikan Cendekia Nusantara — Profil Yayasan dan Sekolah, Struktur Organisasi, Kurikulum & Jenjang Pendidikan (TK, SD, SMP, SMA), Portal Pendaftaran SPMB/PPDB, Berita, serta Kontak & Layanan Terpadu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
